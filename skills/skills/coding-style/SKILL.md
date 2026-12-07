@@ -15,11 +15,12 @@ The baseline is defined by two things in this skill's folder: `audit.mjs` (one d
    - Adapt the templates to the stack: drop the `react`/`jsx-a11y`/`nextjs` oxlint plugins and the ESLint Next block when the project has no React or Next; point Vitest's `include` at where the tests actually live (it skips the rest silently).
    - Install devDependencies at the root with `pnpm add -D` (`-w` in a pnpm workspace). Then `pnpm exec lefthook install`; on pnpm ≥ 10 its postinstall is blocked until approved with `pnpm approve-builds`.
    - With Playwright, `templates/e2e/accessibility.spec.ts` gets one test per screen or UI state worth scanning (open dialogs and menus, loaded results), with `.include()` to scope it when the app is embedded in a page it does not own. Every existing violation gets fixed or goes to the user.
+   - A check that needs a toolchain not every machine has (Python, a database) goes in `OPTIONAL` in `scripts/check.mjs`, which prints `skip` and why where it can't run; never drop it from `check` or leave it out silently.
    - In a monorepo, `type-check` runs per package (`turbo run type-check`) and each package's tsconfig `extends` the root one.
 5. Re-run the audit until every accepted check passes.
 6. Run `pnpm format`, then `pnpm lint:fix`, then `pnpm check`. Fix what remains by hand; an error that needs a design decision goes to the user instead of a disable comment. Keep the mass reformat in its own commit and add that commit's hash to `.git-blame-ignore-revs`, so `git blame` skips it.
 
-Done when every accepted check passes and `pnpm check` ends with four `ok` lines, and the user has the list of what still fails (rejected or blocked) and why. Propose the commits (message and files) and let the user commit.
+Done when every accepted check passes and `pnpm check` ends with four `ok` lines (plus one line per optional check, `ok` or `skip` with why), and the user has the list of what still fails (rejected or blocked) and why. Propose the commits (message and files) and let the user commit.
 
 While reviewing, note what the project does well that the baseline lacks (a lint rule, a hook, a script, a CI step) and offer each as a numbered proposal for the baseline itself; an accepted one goes through "Add a rule to the baseline".
 

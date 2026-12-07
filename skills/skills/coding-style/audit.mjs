@@ -279,6 +279,7 @@ const CHECKS = [
   // pnpm check
   { area: 'check', name: "scripts.check is 'node scripts/check.mjs'", run: () => scripts.check === 'node scripts/check.mjs' && checkScript !== null, fix: 'templates/scripts/check.mjs + "check": "node scripts/check.mjs"' },
   { area: 'check', name: 'check.mjs runs lint, format:check, type-check, test', run: () => ['lint', 'format:check', 'type-check', 'test'].every((name) => (checkScript ?? '').includes(`'${name}'`)), fix: 'templates/scripts/check.mjs' },
+  { area: 'check', name: 'check.mjs prints skip and why for an optional check it can\'t run', run: () => (/\bOPTIONAL\b/.test(checkScript ?? '') && /'skip'/.test(checkScript ?? '')) || 'no OPTIONAL list with a skip status', fix: 'templates/scripts/check.mjs (OPTIONAL list)' },
 
   // CI
   { area: 'ci', name: 'CI pipeline exists', run: () => ciText.length > 0 || 'no bitbucket-pipelines.yml or .github/workflows', fix: 'templates/bitbucket-pipelines.yml or templates/.github/workflows/checks.yml' },
