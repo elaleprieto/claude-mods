@@ -4,4 +4,4 @@
 
 ### Subagents
 
-Implementers (tickets and review fixes) are the `implementer` agent type, with `isolation: "worktree"`; both `/code-review` axes are the `reviewer` agent type. Their model and effort live in `.claude/agents/`.
+Implementers (tickets and review fixes) are the `implementer` agent type, each in a worktree created by hand from the integration branch as `docs/agents/git-workflow.md` says; both `/code-review` axes are the `reviewer` agent type. Their model and effort live in `.claude/agents/`.

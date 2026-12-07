@@ -11,16 +11,27 @@ The baseline is defined by two things in this skill's folder: `audit.mjs` (one d
 | --- | --- | --- | --- |
 | Spec and tickets | the user's session (`/to-spec`, `/to-tickets`) | — | — |
 | Orchestration | the user's session (`/implement-spec`) | — | — |
-| Implement a ticket, fix review findings | `implementer` agent type, `isolation: "worktree"` | `sonnet` | `low` |
+| Implement a ticket, fix review findings | `implementer` agent type, in a worktree created by hand | `sonnet` | `low` |
 | Review, Standards and Spec axes | `reviewer` agent type, read-only | `opus` | `medium` |
 
 Model and effort live in the agent type's frontmatter, not in the prompt, so every skill that spawns the agent gets them. The aliases resolve to the newest installed version; don't pin one.
 
-`isolation: "worktree"` branches from the main checkout's `HEAD`, not from the integration branch, so the implementer's first step is resetting its worktree onto the integration branch it was given.
+Like `/ale:implement-rounds`, the orchestrator creates each implementer's worktree by hand from the integration branch and passes its path; the Agent tool's `isolation: "worktree"` isn't used, because it doesn't branch from the integration branch.
+
+## Split repos
+
+Some projects keep the issues, specs and decisions in one repo (a "director") and the code in another, which must not know the director exists. The sessions run in the director, so that's where `.claude/agents/`, the CLAUDE.md wiring, `docs/agents/git-workflow.md` and the issue tracker doc live. The check command, its pre-push hook and the implementer worktrees (`.claude/worktrees/`, ignored) live in the code repo. Audit with `node ${CLAUDE_SKILL_DIR}/audit.mjs <director> --code <code-repo>`; the `[split]` checks run only then.
+
+Adapt the templates in the director:
+- The implementer and the reviewer say where the code lives (absolute path), read the code repo's `CLAUDE.md` for standards and the director's docs for the ticket and the git workflow.
+- Step 5 of the implementer: commits never name the director, its issues or its docs, so no "closes #N" in a commit; the orchestrator closes the ticket after the merge, as the git workflow says.
+- The git workflow doc says which branch the code repo treats as its trunk (`main`, or a long-lived branch that later goes up as one pull request) and how a branch lands there.
+
+Running the audit on the code repo alone still fails on the agent types, the wiring and the tracker; that's expected.
 
 ## Bring a repo up to the baseline
 
-1. Run `node ${CLAUDE_SKILL_DIR}/audit.mjs <repo-root>`.
+1. Run `node ${CLAUDE_SKILL_DIR}/audit.mjs <repo-root>` (with `--code <code-repo>` for split repos, see above).
 2. Report the review: per area, what is ok, what fails, and what is skipped as not applying.
 3. Turn the FAIL lines into numbered proposals, one per area or per decision, each with what it changes (template to copy or merge, doc section to add, git config) and a recommendation. Wait for the user to accept or reject each one. A rejected proposal stays out of this run; list its checks as still failing at the end.
 4. Apply the accepted proposals:
@@ -35,7 +46,7 @@ Done when every accepted check passes and the user has the list of what still fa
 
 While reviewing, note what the repo does well that the baseline lacks (a step in the implementer, a guard in the git workflow, a hook) and offer each as a numbered proposal for the baseline itself; an accepted one goes through "Add a rule to the baseline".
 
-Flag, without fixing, any global skill or doc that contradicts the repo's workflow (a skill that forbids `isolation: "worktree"`, a merge strategy that differs from the repo's git-workflow doc). The repo's docs win inside the repo.
+Flag, without fixing, any global skill or doc that contradicts the repo's workflow (a skill that launches implementers with `isolation: "worktree"`, a merge strategy that differs from the repo's git-workflow doc). The repo's docs win inside the repo.
 
 ## Add a rule to the baseline
 
